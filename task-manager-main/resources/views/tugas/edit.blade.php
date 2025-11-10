@@ -1,45 +1,88 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mt-4">
-    <h3>Edit Tugas</h3>
+<h1 class="h4 mb-3">Edit Tugas</h1>
 
-    <form action="{{ route('tugas.update', $tuga->id) }}" method="POST">
-        @csrf
-        @method('PUT')
+@if ($errors->any())
+  <div class="alert alert-danger">
+    <ul class="mb-0">@foreach ($errors->all() as $e) <li>{{ $e }}</li> @endforeach</ul>
+  </div>
+@endif
 
-        <div class="mb-3">
-            <label for="judul" class="form-label">Judul Tugas</label>
-            <input type="text" name="judul" id="judul" class="form-control" value="{{ $tuga->judul }}" required>
+@php
+  $d = optional($tugas->deadline);
+  $deadlineDate = old('deadline_date', $tugas->deadline ? $tugas->deadline->format('Y-m-d') : null);
+  $deadlineTime = old('deadline_time', $tugas->deadline ? $tugas->deadline->format('H:i') : null);
+@endphp
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <form method="POST" action="{{ route('tugas.update', $tugas->id) }}">
+      @csrf
+      @method('PUT')
+
+      <div class="mb-3">
+        <label class="form-label">Judul Tugas</label>
+        <input type="text" name="title" value="{{ old('title', $tugas->title) }}"
+               class="form-control @error('title') is-invalid @enderror" required>
+        @error('title') <div class="invalid-feedback">{{ $message }}</div> @enderror
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Mata Kuliah</label>
+        <select name="course_id" class="form-select @error('course_id') is-invalid @enderror" required>
+          <option value="" hidden>Pilih mata kuliah...</option>
+          @foreach ($courses as $c)
+            <option value="{{ $c->id }}" @selected(old('course_id', $tugas->course_id) == $c->id)>
+              {{ $c->name }} (S{{ $c->semester }}) — {{ $c->dosen_pengampu }}
+            </option>
+          @endforeach
+        </select>
+        @error('course_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Deskripsi / Catatan</label>
+        <textarea name="description" rows="4"
+          class="form-control @error('description') is-invalid @enderror">{{ old('description', $tugas->description) }}</textarea>
+        @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Tanggal Deadline</label>
+          <input type="date" name="deadline_date" value="{{ $deadlineDate }}"
+                 class="form-control @error('deadline_date') is-invalid @enderror">
+          @error('deadline_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
-
-        <div class="mb-3">
-            <label for="mata_kuliah" class="form-label">Mata Kuliah</label>
-            <input type="text" name="mata_kuliah" id="mata_kuliah" class="form-control" value="{{ $tuga->mata_kuliah }}" required>
+        <div class="col-md-6">
+          <label class="form-label">Waktu Deadline</label>
+          <input type="time" name="deadline_time" value="{{ $deadlineTime }}"
+                 class="form-control @error('deadline_time') is-invalid @enderror">
+          @error('deadline_time') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
+      </div>
 
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label for="deadline" class="form-label">Tanggal Deadline</label>
-                <input type="date" name="deadline" id="deadline" class="form-control" value="{{ $tuga->deadline }}" required>
-            </div>
+      <div class="mb-3 mt-3">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select @error('status') is-invalid @enderror">
+          <option value="Belum Selesai"
+            @selected(old('status', $tugas->status) == 'Belum Selesai' || old('status', $tugas->status) == 'pending')>
+            Belum Selesai
+          </option>
+          <option value="Selesai"
+            @selected(old('status', $tugas->status) == 'Selesai' || old('status', $tugas->status) == 'done')>
+            Selesai
+          </option>
+        </select>
+        @error('status') <div class="invalid-feedback">{{ $message }}</div> @enderror
+      </div>
 
-            <div class="col-md-6 mb-3">
-                <label for="waktu_deadline" class="form-label">Waktu Deadline</label>
-                <input type="time" name="waktu_deadline" id="waktu_deadline" class="form-control" value="{{ $tuga->waktu_deadline }}" required>
-            </div>
-        </div>
-
-        <div class="mb-3">
-            <label for="status" class="form-label">Status</label>
-            <select name="status" id="status" class="form-control">
-                <option value="Belum Selesai" {{ $tuga->status == 'Belum Selesai' ? 'selected' : '' }}>Belum Selesai</option>
-                <option value="Selesai" {{ $tuga->status == 'Selesai' ? 'selected' : '' }}>Selesai</option>
-            </select>
-        </div>
-
-        <button type="submit" class="btn btn-primary">Perbarui</button>
-        <a href="{{ route('tugas.index') }}" class="btn btn-secondary">Kembali</a>
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary">Simpan Perubahan</button>
+        <a href="{{ route('tugas.index') }}" class="btn btn-outline-secondary">Batal</a>
+      </div>
     </form>
+  </div>
 </div>
 @endsection

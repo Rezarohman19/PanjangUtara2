@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Schedule;
 use Illuminate\Http\Request;
-use Carbon\Carbon;
 
 class ScheduleController extends Controller
 {
@@ -15,76 +13,28 @@ class ScheduleController extends Controller
 
     public function index()
     {
-        $schedules = Schedule::orderBy('deadline')->get();
+        // Jadwal tetap dari Senin–Jumat
+        $schedules = [
+            'Senin' => [
+                ['mata_kuliah' => 'Pemrograman Web Lanjut', 'jam' => '07:00 - 09:30', 'ruangan' => 'Lab 2'],
+                ['mata_kuliah' => 'Kecerdasan Buatan', 'jam' => '09:30 - 12:00', 'ruangan' => 'Ruang 301'],
+            ],
+            'Selasa' => [
+                ['mata_kuliah' => 'Basis Data', 'jam' => '07:00 - 09:30', 'ruangan' => 'Ruang 205'],
+                ['mata_kuliah' => 'Sistem Operasi', 'jam' => '13:00 - 15:30', 'ruangan' => 'Lab 1'],
+            ],
+            'Rabu' => [
+                ['mata_kuliah' => 'Analisis dan Perancangan Sistem', 'jam' => '09:30 - 12:00', 'ruangan' => 'Ruang 202'],
+            ],
+            'Kamis' => [
+                ['mata_kuliah' => 'Pemrograman Mobile', 'jam' => '07:00 - 09:30', 'ruangan' => 'Lab 3'],
+                ['mata_kuliah' => 'Metodologi Penelitian', 'jam' => '13:00 - 15:30', 'ruangan' => 'Ruang 303'],
+            ],
+            'Jumat' => [
+                ['mata_kuliah' => 'Etika Profesi', 'jam' => '09:30 - 12:00', 'ruangan' => 'Ruang 201'],
+            ],
+        ];
+
         return view('schedules.index', compact('schedules'));
-    }
-
-    public function create()
-    {
-        return view('schedules.create');
-    }
-
-    public function store(Request $request)
-    {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'course_name' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-            'deadline_date' => 'required|date',
-            'deadline_time' => 'required',
-            'status' => 'required|in:todo,in_progress,done',
-        ]);
-
-        $deadline = Carbon::parse($request->deadline_date . ' ' . $request->deadline_time);
-
-        Schedule::create([
-            'title' => $request->title,
-            'course_name' => $request->course_name,
-            'description' => $request->description,
-            'deadline' => $deadline,
-            'status' => $request->status,
-        ]);
-
-        return redirect()->route('schedules.index')->with('success', 'Jadwal berhasil ditambahkan.');
-    }
-
-    public function show(Schedule $schedule)
-    {
-        return view('schedules.show', compact('schedule'));
-    }
-
-    public function edit(Schedule $schedule)
-    {
-        return view('schedules.edit', compact('schedule'));
-    }
-
-    public function update(Request $request, Schedule $schedule)
-    {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'course_name' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-            'deadline_date' => 'required|date',
-            'deadline_time' => 'required',
-            'status' => 'required|in:todo,in_progress,done',
-        ]);
-
-        $deadline = Carbon::parse($request->deadline_date . ' ' . $request->deadline_time);
-
-        $schedule->update([
-            'title' => $request->title,
-            'course_name' => $request->course_name,
-            'description' => $request->description,
-            'deadline' => $deadline,
-            'status' => $request->status,
-        ]);
-
-        return redirect()->route('schedules.index')->with('success', 'Jadwal berhasil diperbarui.');
-    }
-
-    public function destroy(Schedule $schedule)
-    {
-        $schedule->delete();
-        return redirect()->route('schedules.index')->with('success', 'Jadwal berhasil dihapus.');
     }
 }

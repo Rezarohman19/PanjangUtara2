@@ -2,22 +2,23 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Tugas extends Model
 {
-    use HasFactory;
-
-    // Menentukan nama tabel (opsional jika sudah sesuai konvensi Laravel)
     protected $table = 'tugas';
 
-    // Menentukan field yang bisa diisi secara massal
-    protected $fillable = [
-        'judul',
-        'mata_kuliah',
-        'deadline',
-        'waktu_deadline',
-        'status',
+    protected $fillable = ['user_id','course_id','judul','description','deadline','status'];
+
+    protected $casts = [
+        'deadline'    => 'datetime',
+        'description' => 'encrypted',   // deskripsi terenkripsi
     ];
+
+    public function course(){ return $this->belongsTo(Course::class,'course_id'); }
+    public function scopeForUser($q,$uid){ return $q->where('user_id',$uid); }
+
+    // Opsional: alias supaya $tugas->title tetap bisa dipakai di Blade
+    public function getTitleAttribute(){ return $this->judul; }
+    public function setTitleAttribute($v){ $this->attributes['judul'] = $v; }
 }

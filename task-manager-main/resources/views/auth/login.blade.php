@@ -5,7 +5,7 @@
   <div class="col-md-6">
     <div class="card shadow-sm border-0">
       <div class="card-body">
-        <h1 class="h4 mb-3">Login</h1>
+        <h1 class="h4 mb-3 text-center">Login</h1>
 
         <form method="POST" action="{{ route('login.post') }}">
           @csrf

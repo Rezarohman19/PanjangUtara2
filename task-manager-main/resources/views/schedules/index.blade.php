@@ -2,43 +2,55 @@
 
 @section('content')
 <div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3>Daftar Jadwal</h3>
-    <a href="{{ route('schedules.create') }}" class="btn btn-success">Tambah Jadwal</a>
-  </div>
+  <h3 class="text-center mb-4" style="font-family: 'Segoe Script', cursive;">📚 Jadwal Semester 5</h3>
 
-  <table class="table table-striped align-middle">
-    <thead>
-      <tr>
-        <th>Judul</th>
-        <th>Mata Kuliah</th>
-        <th>Deadline</th>
-        <th>Status</th>
-        <th>Aksi</th>
-      </tr>
-    </thead>
-    <tbody>
-      @foreach($schedules as $schedule)
-      <tr>
-        <td>{{ $schedule->title }}</td>
-        <td>{{ $schedule->course_name ?? '-' }}</td>
-        <td>{{ $schedule->deadline?->format('Y-m-d H:i') ?? '-' }}</td>
-        <td>{{ ucfirst(str_replace('_',' ', $schedule->status)) }}</td>
-        <td class="d-flex gap-1">
-          <a href="{{ route('schedules.show', $schedule) }}" class="btn btn-outline-info btn-sm">
-            Lihat
-          </a>
-          <a href="{{ route('schedules.edit', $schedule) }}" class="btn btn-outline-warning btn-sm">
-            Edit
-          </a>
-          <form action="{{ route('schedules.destroy', $schedule) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin hapus?')">
-            @csrf @method('DELETE')
-            <button class="btn btn-outline-danger btn-sm">Hapus</button>
-          </form>
-        </td>
-      </tr>
-      @endforeach
-    </tbody>
-  </table>
+  <div class="table-responsive">
+    <table class="table table-bordered text-center align-middle shadow-sm">
+      <thead class="table-secondary">
+        <tr class="align-middle">
+          <th style="width: 12%;">Waktu</th>
+          <th>Senin</th>
+          <th>Selasa</th>
+          <th>Rabu</th>
+          <th>Kamis</th>
+          <th>Jumat</th>
+        </tr>
+      </thead>
+      <tbody>
+        @php
+          // Daftar jam pelajaran
+          $timeSlots = [
+            '07:00 - 09:30',
+            '09:30 - 12:00',
+            '13:00 - 15:30',
+            '15:30 - 17:00'
+          ];
+          $days = ['Senin','Selasa','Rabu','Kamis','Jumat'];
+        @endphp
+
+        @foreach($timeSlots as $time)
+          <tr>
+            <th class="table-light">{{ $time }}</th>
+
+            @foreach($days as $day)
+              @php
+                // Cek apakah ada jadwal pada hari dan jam ini
+                $entry = collect($schedules[$day] ?? [])->firstWhere('jam', $time);
+              @endphp
+
+              @if($entry)
+                <td>
+                  <strong>{{ $entry['mata_kuliah'] }}</strong><br>
+                  <small class="text-muted">{{ $entry['ruangan'] }}</small>
+                </td>
+              @else
+                <td class="bg-light">—</td>
+              @endif
+            @endforeach
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
 </div>
 @endsection

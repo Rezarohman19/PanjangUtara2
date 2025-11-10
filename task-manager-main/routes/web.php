@@ -6,11 +6,15 @@ use App\Http\Controllers\TugasController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MataKuliahController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\HomeController;
 
-// 🔹 Route default ke dashboard
+
+// Route default ke dashboard
 Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-// 🔹 Route untuk guest (belum login)
+
+
+// Route untuk guest (belum login)
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.post');
@@ -21,12 +25,12 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:login');
 });
 
-// 🔹 Route untuk user yang sudah login
+// Route untuk User (sudah login)
 Route::middleware('auth')->group(function () {
-    Route::get('/home', fn () => view('home', ['title' => 'Home • CTM']))->name('home');
+    Route::get('/home', [HomeController::class, 'index'])->name('home');
 
     // ✅ CRUD Tugas
-    Route::resource('tugas', TugasController::class);
+    Route::resource('tugas', \App\Http\Controllers\TugasController::class)->names('tugas');
 
     // ✅ CRUD Mata Kuliah
     Route::resource('mata-kuliah', MataKuliahController::class)
